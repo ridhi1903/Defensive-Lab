@@ -1,0 +1,49 @@
+
+import re
+
+rules = [
+    (r'(eval|exec)\s*\(', 'CRITICAL', 'Code Injection'),
+    (r'os\.system\s*\(|pickle\.load|password\s*=\s*"|SECRET\s*=', 'HIGH', 'Command/Secret risk'),
+    (r'http://', 'MEDIUM', 'Insecure HTTP'),
+    (r'input\s*\(', 'LOW', 'Unvalidated input')
+]
+
+sample = """
+import os, pickle
+password = "admin123"
+SECRET = "mysecretkey"
+cmd = input("Enter command: ")
+os.system(cmd)
+data = eval(user_input)
+url = "http://api.example.com/data"
+res = pickle.load(open("data.pkl","rb"))
+"""
+
+vulns = []
+
+lines = sample.splitlines()
+
+for i in range(len(lines)):
+    line = lines[i]
+
+    for rule in rules:
+        pattern = rule[0]
+        severity = rule[1]
+        message = rule[2]
+
+        if re.search(pattern, line, re.I):
+            vulns.append((rule, i + 1, line.strip()))
+
+# Sort by severity priority
+priority = {
+    'CRITICAL': 1,
+    'HIGH': 2,
+    'MEDIUM': 3,
+    'LOW': 4
+}
+
+vulns.sort(key=lambda x: priority[x[0][1]])
+
+# Display results
+for v in vulns:
+    print("Line", v[1], "[" + v[0][1] + "]", v[0][2] + ":", v[2])
