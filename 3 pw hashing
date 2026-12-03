@@ -1,0 +1,67 @@
+
+import hashlib
+import secrets
+import string
+
+# Generate password
+upper = string.ascii_uppercase
+lower = string.ascii_lowercase
+digits = string.digits
+special = "!@#$%"
+
+pwd = secrets.choice(upper)
+pwd += secrets.choice(lower)
+pwd += secrets.choice(digits)
+pwd += secrets.choice(special)
+
+all_chars = upper + lower + digits + special
+
+for i in range(10):
+    pwd += secrets.choice(all_chars)
+
+# Shuffle password
+pwd = list(pwd)
+secrets.SystemRandom().shuffle(pwd)
+pwd = ''.join(pwd)
+
+print("Generated Password:", pwd)
+
+# Check password strength
+score = 0
+
+if len(pwd) >= 8:
+    print("[PASS] Length >= 8")
+    score += 1
+
+if any(c in upper for c in pwd):
+    print("[PASS] Uppercase")
+    score += 1
+
+if any(c in lower for c in pwd):
+    print("[PASS] Lowercase")
+    score += 1
+
+
+if any(c in digits for c in pwd):
+    print("[PASS] Digit")
+    score += 1
+
+if any(c in special for c in pwd):
+    print("[PASS] Special character")
+    score += 1
+
+print("Score:", score, "/5")
+
+# Generate salt and hash password
+salt = secrets.token_hex(16)
+hashed = hashlib.sha256((salt + pwd).encode()).hexdigest()
+
+print("Salt:", salt[:16])
+print("Hash:", hashed[:16])
+
+# Verify passwords
+check = hashlib.sha256((salt + pwd).encode()).hexdigest()
+print("Verify valid:", check == hashed)
+
+wrong = hashlib.sha256((salt + "wrongpass").encode()).hexdigest()
+print("Verify wrong:", wrong == hashed)
